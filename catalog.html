@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VinylWave — каталог</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        /* Стили такие же, как в предыдущих версиях, но для краткости оставим только ключевые отличия */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; background: #0a0c12; color: #eee; line-height: 1.5; }
+        .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+        header { background: #0f111a; border-bottom: 1px solid #2a2f3f; padding: 16px 0; position: sticky; top: 0; z-index: 10; }
+        .nav { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; }
+        .logo { font-size: 26px; font-weight: bold; background: linear-gradient(135deg, #ff5e7c, #ffb347); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .nav-links { display: flex; gap: 24px; list-style: none; flex-wrap: wrap; }
+        .nav-links a { color: #ddd; text-decoration: none; }
+        .nav-links a:hover { color: #ff4d6d; }
+        .cart-icon { background: #1e212e; padding: 6px 16px; border-radius: 40px; cursor: pointer; display: flex; gap: 8px; align-items: center; }
+        .section-title { font-size: 32px; margin: 50px 0 25px; border-left: 5px solid #ff4d6d; padding-left: 20px; }
+        .filter-bar { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 30px; }
+        .filter-btn { background: #1e212e; border: none; padding: 8px 20px; border-radius: 40px; color: white; cursor: pointer; }
+        .filter-btn.active { background: #ff4d6d; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 30px; margin: 30px 0 50px; }
+        .product-card { background: #121521; border-radius: 24px; border: 1px solid #2a2f41; padding: 20px; transition: 0.2s; }
+        .product-card:hover { border-color: #ff4d6d; transform: translateY(-5px); }
+        .product-img { text-align: center; margin-bottom: 15px; }
+        .product-img img { max-width: 100%; height: auto; border-radius: 16px; width: 200px; height: 200px; object-fit: cover; }
+        .product-title { font-size: 20px; font-weight: 700; margin: 10px 0 5px; }
+        .product-artist { color: #9aa2bf; font-size: 14px; margin-bottom: 5px; }
+        .price-row { display: flex; justify-content: space-between; align-items: center; }
+        .price { font-size: 24px; font-weight: 800; }
+        .add-btn { background: #ff4d6d; border: none; width: 42px; height: 42px; border-radius: 50%; color: white; cursor: pointer; font-size: 20px; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); justify-content: center; align-items: center; z-index: 1000; }
+        .modal-card { background: #121521; width: 90%; max-width: 500px; border-radius: 32px; padding: 24px; border: 1px solid #ff4d6d; }
+        .modal-header { display: flex; justify-content: space-between; font-size: 26px; margin-bottom: 20px; }
+        .close { background: none; border: none; font-size: 30px; color: white; cursor: pointer; }
+        .cart-item { display: flex; justify-content: space-between; border-bottom: 1px solid #2a2e42; padding: 12px 0; flex-wrap: wrap; gap: 10px; }
+        .cart-total { font-size: 22px; text-align: right; margin: 20px 0; font-weight: bold; }
+        .checkout-btn { width: 100%; background: #ff4d6d; border: none; padding: 14px; border-radius: 60px; font-weight: bold; color: white; font-size: 18px; cursor: pointer; }
+        footer { text-align: center; padding: 40px 20px; border-top: 1px solid #222634; margin-top: 40px; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="container">
+        <div class="nav">
+            <div class="logo"><i class="fas fa-record-vinyl"></i> VINYLWAVE</div>
+            <ul class="nav-links">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="catalog.html">Каталог</a></li>
+                <li><a href="offers.html">Спецпредложения</a></li>
+                <li><a href="delivery.html">Доставка и оплата</a></li>
+                <li><a href="about.html">О магазине</a></li>
+                <li><a href="contacts.html">Контакты</a></li>
+            </ul>
+            <div class="cart-icon" id="cartButton">
+                <i class="fas fa-shopping-cart"></i>
+                <span id="cartCount">0</span>
+            </div>
+        </div>
+    </div>
+</header>
+
+<main class="container">
+    <h2 class="section-title">🎵 Весь каталог</h2>
+    <div class="filter-bar">
+        <button class="filter-btn active" data-genre="all">Все жанры</button>
+        <button class="filter-btn" data-genre="rock">Рок</button>
+        <button class="filter-btn" data-genre="pop">Поп</button>
+        <button class="filter-btn" data-genre="hiphop">Хип-хоп</button>
+        <button class="filter-btn" data-genre="jazz">Джаз</button>
+        <button class="filter-btn" data-genre="electronic">Электроника</button>
+        <button class="filter-btn" data-genre="indie">Инди</button>
+    </div>
+    <div class="products-grid" id="catalogGrid"></div>
+</main>
+
+<footer>
+    <p>© 2025 VinylWave — музыкальный магазин для ценителей</p>
+</footer>
+
+<div id="cartModal" class="modal">
+    <div class="modal-card">
+        <div class="modal-header">
+            <span><i class="fas fa-bag-shopping"></i> Корзина</span>
+            <button class="close" id="closeModalBtn">&times;</button>
+        </div>
+        <div id="cartItemsList" style="max-height: 350px; overflow-y: auto;"></div>
+        <div class="cart-total" id="cartTotal">Итого: 0 ₽</div>
+        <button class="checkout-btn" id="confirmOrderBtn">Оформить заказ</button>
+    </div>
+</div>
+
+<script>
+    const products = [
+        { id: 1, name: "Dark Side Of The Moon", artist: "Pink Floyd", category: "Vinyl", price: 3490, genre: "rock", image: "dark-side.jpg" },
+        { id: 2, name: "Abbey Road", artist: "The Beatles", category: "Vinyl", price: 3290, genre: "rock", image: "abbey-road.jpg" },
+        { id: 3, name: "Blonde", artist: "Frank Ocean", category: "2xLP", price: 3990, genre: "pop", image: "blonde.jpg" },
+        { id: 4, name: "After Hours", artist: "The Weeknd", category: "CD", price: 1890, genre: "pop", image: "after-hours.jpg" },
+        { id: 5, name: "Rumours", artist: "Fleetwood Mac", category: "Vinyl", price: 3190, genre: "rock", image: "rumours.jpg" },
+        { id: 6, name: "Good Kid, M.A.A.D City", artist: "Kendrick Lamar", category: "Vinyl", price: 3590, genre: "hiphop", image: "good-kid.jpg" },
+        { id: 7, name: "Kind of Blue", artist: "Miles Davis", category: "Vinyl", price: 3790, genre: "jazz", image: "kind-of-blue.jpg" },
+        { id: 8, name: "Random Access Memories", artist: "Daft Punk", category: "2xLP", price: 4290, genre: "electronic", image: "random-access.jpg" },
+        { id: 9, name: "Trench", artist: "Twenty One Pilots", category: "Vinyl", price: 2990, genre: "indie", image: "trench.jpg" },
+        { id: 10, name: "Back to Black", artist: "Amy Winehouse", category: "Vinyl", price: 2790, genre: "jazz", image: "back-to-black.jpg" },
+        { id: 11, name: "In Rainbows", artist: "Radiohead", category: "Vinyl", price: 3690, genre: "rock", image: "in-rainbows.jpg" },
+        { id: 12, name: "Currents", artist: "Tame Impala", category: "LP", price: 3390, genre: "pop", image: "currents.jpg" }
+    ];
+    let cart = [];
+    let currentGenre = 'all';
+
+    const cartCountSpan = document.getElementById('cartCount');
+    const cartModal = document.getElementById('cartModal');
+    const cartItemsListDiv = document.getElementById('cartItemsList');
+    const cartTotalSpan = document.getElementById('cartTotal');
+    const cartButton = document.getElementById('cartButton');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const confirmOrderBtn = document.getElementById('confirmOrderBtn');
+    const catalogGrid = document.getElementById('catalogGrid');
+
+    function getProductById(id) { return products.find(p => p.id === id); }
+    function saveCart() { localStorage.setItem('music_cart', JSON.stringify(cart)); }
+    function loadCart() {
+        const saved = localStorage.getItem('music_cart');
+        if (saved) {
+            try {
+                const parsed = JSON.parse(saved);
+                if (Array.isArray(parsed)) cart = parsed.filter(item => getProductById(item.id));
+            } catch(e) {}
+        }
+        updateCartUI();
+    }
+    function updateCartUI() {
+        const totalCount = cart.reduce((s, i) => s + i.quantity, 0);
+        if (cartCountSpan) cartCountSpan.textContent = totalCount;
+        renderCartModal();
+        saveCart();
+    }
+    function addToCart(productId) {
+        const existing = cart.find(i => i.id === productId);
+        if (existing) existing.quantity += 1;
+        else cart.push({ id: productId, quantity: 1 });
+        updateCartUI();
+        showNotification("✓ Добавлено в корзину");
+    }
+    function changeQuantity(productId, delta) {
+        const item = cart.find(i => i.id === productId);
+        if (item) {
+            const newQty = item.quantity + delta;
+            if (newQty <= 0) cart = cart.filter(i => i.id !== productId);
+            else item.quantity = newQty;
+            updateCartUI();
+        }
+    }
+    function removeItem(productId) {
+        cart = cart.filter(i => i.id !== productId);
+        updateCartUI();
+    }
+    function renderCartModal() {
+        if (!cartItemsListDiv) return;
+        if (cart.length === 0) {
+            cartItemsListDiv.innerHTML = '<div style="text-align:center; padding: 30px;">🛒 Корзина пуста</div>';
+            if (cartTotalSpan) cartTotalSpan.textContent = "Итого: 0 ₽";
+            return;
+        }
+        let html = '', total = 0;
+        for (let item of cart) {
+            const product = getProductById(item.id);
+            if (!product) continue;
+            const itemSum = product.price * item.quantity;
+            total += itemSum;
+            html += `<div class="cart-item"><div><strong>${product.name}</strong><br><small>${product.artist}</small><br>${product.price} ₽ × ${item.quantity} = ${itemSum} ₽</div>
+            <div style="display: flex; gap: 8px;"><button class="cart-minus" data-id="${item.id}" style="background:#2a2f42; border:none; width:32px; height:32px; border-radius:30px; color:white; cursor:pointer;">-</button>
+            <span>${item.quantity}</span><button class="cart-plus" data-id="${item.id}" style="background:#ff4d6d; border:none; width:32px; height:32px; border-radius:30px; color:white; cursor:pointer;">+</button>
+            <button class="cart-del" data-id="${item.id}" style="background:none; border:none; color:#ff8c5a; cursor:pointer;"><i class="fas fa-trash"></i></button></div></div>`;
+        }
+        cartItemsListDiv.innerHTML = html;
+        if (cartTotalSpan) cartTotalSpan.textContent = `Итого: ${total.toLocaleString()} ₽`;
+        document.querySelectorAll('.cart-minus').forEach(btn => btn.addEventListener('click', () => changeQuantity(parseInt(btn.dataset.id), -1)));
+        document.querySelectorAll('.cart-plus').forEach(btn => btn.addEventListener('click', () => changeQuantity(parseInt(btn.dataset.id), 1)));
+        document.querySelectorAll('.cart-del').forEach(btn => btn.addEventListener('click', () => removeItem(parseInt(btn.dataset.id))));
+    }
+    function showNotification(msg) {
+        const notif = document.createElement('div');
+        notif.textContent = msg;
+        notif.style.cssText = 'position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#ff4d6d; color:white; padding:10px 24px; border-radius:40px; z-index:9999; font-weight:bold;';
+        document.body.appendChild(notif);
+        setTimeout(() => { notif.style.opacity = '0'; setTimeout(() => notif.remove(), 300); }, 1500);
+    }
+    function openModal() { if (cartModal) { renderCartModal(); cartModal.style.display = 'flex'; } }
+    function closeModal() { if (cartModal) cartModal.style.display = 'none'; }
+    function checkout() {
+        if (cart.length === 0) { alert("Корзина пуста!"); return; }
+        const total = cart.reduce((s, i) => s + (getProductById(i.id)?.price * i.quantity || 0), 0);
+        alert(`🎵 Спасибо за заказ! Сумма: ${total.toLocaleString()} ₽. Менеджер свяжется с вами.`);
+        cart = []; updateCartUI(); closeModal();
+    }
+    if (cartButton) cartButton.addEventListener('click', openModal);
+    if (closeModalBtn) closeModalBtn.addEventListener('click', closeModal);
+    if (confirmOrderBtn) confirmOrderBtn.addEventListener('click', checkout);
+    window.addEventListener('click', (e) => { if (e.target === cartModal) closeModal(); });
+    loadCart();
+
+    function renderCatalog() {
+        const filtered = currentGenre === 'all' ? products : products.filter(p => p.genre === currentGenre);
+        catalogGrid.innerHTML = '';
+        filtered.forEach(p => {
+            const card = document.createElement('div');
+            card.className = 'product-card';
+            card.innerHTML = `<div class="product-img"><img src="images/${p.image}" alt="${p.name}"></div>
+                <div class="product-title">${p.name}</div><div class="product-artist">${p.artist} • ${p.category}</div>
+                <div class="product-artist">Жанр: ${p.genre}</div>
+                <div class="price-row"><span class="price">${p.price.toLocaleString()} ₽</span>
+                <button class="add-btn" data-id="${p.id}"><i class="fas fa-plus"></i></button></div>`;
+            catalogGrid.appendChild(card);
+        });
+        document.querySelectorAll('.add-btn').forEach(btn => btn.addEventListener('click', () => addToCart(parseInt(btn.dataset.id))));
+    }
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            currentGenre = btn.getAttribute('data-genre');
+            renderCatalog();
+        });
+    });
+    renderCatalog();
+</script>
+</body>
+</html>
